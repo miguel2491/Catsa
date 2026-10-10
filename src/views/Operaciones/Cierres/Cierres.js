@@ -102,21 +102,23 @@ const Cierres = () => {
     };
     const mCambio = (event) => {
         setPlantas(event.target.value);
-        getSimulador(event.target.value);
-        getProductos(event.target.value);
     };
     useEffect(() => {
         const fecha = new Date().toISOString().split('T')[0];
-        //const formateada = fecha.toLocaleDateString('en-US', opcionesFca);
         setTxtFca(fecha);
     }, []);
     const bCierres = async () =>{
         const auxFcaI = format(vFechaI, 'yyyy/MM/dd');
         const auxFcaF = format(vFechaF, 'yyyy/MM/dd');
         try {
-            const cierres = await getCierres(plantasSel, auxFcaI, auxFcaF);
+            const cierres = await getCierres(plantasSel, auxFcaI);
+            console.log(cierres)
+            const a_inv = cierres.Inventario;
+            const a_rem = cierres.Remisiones;
+            console.log(a_inv.Cantidad)
+            setTxtM3(a_inv.Cantidad)
             if (cierres) {
-                setDTCierres(cierres)
+                setDTCierres(cierres.Almacen)
             } else {
                 Swal.fire("Error", "Ocurrió un error, vuelve a intentar", "error");
             }
@@ -135,14 +137,14 @@ const Cierres = () => {
     const fBusqueda = () => {
         if (vBPlanta.length != 0) {
             const valFiltrados = dtCierres.filter(
-                (dtCierres) => dtCierres.Planta.includes(vBPlanta),
+                (dtCierres) => dtCierres.Material.includes(vBPlanta),
             )
         } else {
             bCierres()
         }
     }
     const fCie = dtCierres.filter((item) => {
-        return item.Planta.toString().includes(fText.toUpperCase())
+        return item.Material.toString().includes(fText.toUpperCase())
     })
     //************************************************************************************************************************************************************************** */
     return (
@@ -204,7 +206,6 @@ const Cierres = () => {
                         value={txtFca}
                         locale="es"
                         className='form-control'
-                        dateFormat="yyyy/MM/dd" 
                     />
                 </CCol>
                 <CCol xs={3} md={3}>

@@ -26,7 +26,8 @@ import {
   cilCloudDownload,
   cilLoopCircular,
   cilPlus,
-  cilSearch
+  cilSearch,
+  cilWarning
 } from '@coreui/icons'
 import { generarPDF } from "./../../utils/CotizacionPDF";
 
@@ -335,6 +336,10 @@ const LevObras = () => {
             <CButton color='warning' style={{"color":"white"}} onClick={downloadCSV}>
                 <CIcon icon={cilCloudDownload} className="me-2" />
                 Exportar
+            </CButton>
+            <CButton color='danger' style={{"color":"white"}} onClick={btnBuscar} > 
+                <CIcon icon={cilWarning} />
+                {' '}Forzar
             </CButton>
         </CCol> 
         <CCol xs={12} md={4}>

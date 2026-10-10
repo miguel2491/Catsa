@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="320" viewBox="0 0 256 320">
+  <title>Marcador GPS CATSA - camión revolvedor</title>
+  <desc>Marcador de mapa con un camión revolvedor blanco, franjas azules y logotipo CATSA estilizado.</desc>
+  <defs>
+    <linearGradient id="pinFill" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e9eef5"/>
+    </linearGradient>
+    <linearGradient id="drumFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dce2e8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#07152b" flood-opacity=".25"/>
+    </filter>
+  </defs>
+
+  <!-- Pin -->
+  <path d="M128 309 C109 280 26 196 26 119 C26 62.7 71.7 17 128 17 S230 62.7 230 119 C230 196 147 280 128 309Z"
+        fill="#10213d" filter="url(#shadow)"/>
+  <path d="M128 296 C107 268 38 191 38 119 C38 69.3 78.3 29 128 29 S218 69.3 218 119 C218 191 149 268 128 296Z"
+        fill="url(#pinFill)" stroke="#ffffff" stroke-width="2"/>
+
+  <!-- Truck ground shadow -->
+  <ellipse cx="128" cy="190" rx="81" ry="7" fill="#b8c1cc" opacity=".6"/>
+
+  <!-- Rear chute and frame -->
+  <g stroke="#152238" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M184 117 L203 121 L211 146 L201 155 L191 145Z" fill="#d9e0e7" stroke-width="2.5"/>
+    <path d="M195 145 L214 157 L205 164 L190 154Z" fill="#f7f9fb" stroke-width="2.5"/>
+    <path d="M193 154 L208 166 L201 171 L188 161Z" fill="#aeb9c6" stroke-width="2"/>
+    <path d="M80 159 L191 159 L198 176 L78 176Z" fill="#26364b" stroke-width="3"/>
+    <path d="M99 159 L109 133 L119 134 L111 162" fill="#d9e0e7" stroke-width="3"/>
+  </g>
+
+  <!-- Mixer drum -->
+  <g stroke="#152238" stroke-linejoin="round">
+    <path d="M91 89 Q91 81 101 78 L154 70 Q165 69 172 78 L188 119 Q191 130 181 137 L126 151 Q113 153 107 143 L92 108 Q89 98 91 89Z"
+          fill="url(#drumFill)" stroke-width="3"/>
+    <path d="M116 76 L132 148" fill="none" stroke="#2456b5" stroke-width="7"/>
+    <path d="M158 73 L176 139" fill="none" stroke="#2456b5" stroke-width="7"/>
+    <path d="M97 87 Q132 76 164 77" fill="none" stroke="#ffffff" stroke-width="3" opacity=".9"/>
+    <!-- simplified CATSA emblem -->
+    <circle cx="147" cy="100" r="12" fill="#ffffff" stroke="#d3262e" stroke-width="3"/>
+    <path d="M140 100 C144 91 155 93 156 100 C152 108 143 109 140 100Z" fill="#2456b5" stroke="none"/>
+    <path d="M144 96 C150 95 153 101 149 105" fill="none" stroke="#ffffff" stroke-width="2"/>
+    <text x="147" y="120" font-family="Arial, Helvetica, sans-serif" font-size="8.5" font-weight="700"
+          text-anchor="middle" fill="#173c80" stroke="none">CATSA</text>
+  </g>
+
+  <!-- Truck cab -->
+  <g stroke="#152238" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M48 123 L52 105 Q53 100 60 99 L79 99 Q86 100 88 108 L91 145 L81 160 L48 160 Q42 158 42 151 L42 133 Q42 127 48 123Z"
+          fill="#f8fafc" stroke-width="3"/>
+    <path d="M56 106 L76 105 Q81 105 82 111 L83 126 L52 126Z" fill="#8da5bb" stroke-width="2.5"/>
+    <path d="M52 130 L82 130 L81 151 L52 151Z" fill="#eef2f6" stroke-width="2"/>
+    <path d="M42 137 L51 137 L51 153 L43 153Z" fill="#d9e1e9" stroke-width="2"/>
+    <path d="M46 156 L86 156" fill="none" stroke="#b6c1cc" stroke-width="3"/>
+    <path d="M43 144 L36 147 L36 153 L43 153Z" fill="#e8a23a" stroke-width="1.5"/>
+    <path d="M56 160 L56 169 L92 169 L96 160" fill="#c4ced8" stroke-width="3"/>
+    <path d="M88 137 L95 137 L95 160 L87 160Z" fill="#dfe5eb" stroke-width="2"/>
+  </g>
+
+  <!-- Tank / chassis details -->
+  <g stroke="#152238" stroke-linejoin="round">
+    <path d="M95 160 L184 160 L191 173 L92 173Z" fill="#34445a" stroke-width="2.5"/>
+    <rect x="105" y="163" width="18" height="9" rx="2" fill="#f5f7f9" stroke-width="1.5"/>
+    <rect x="126" y="163" width="16" height="9" rx="2" fill="#cbd5df" stroke-width="1.5"/>
+    <path d="M144 163 L155 163 L158 172 L144 172Z" fill="#e7ecf1" stroke-width="1.5"/>
+  </g>
+
+  <!-- Wheels -->
+  <g stroke="#152238">
+    <g transform="translate(65 174)">
+      <circle r="15" fill="#172235" stroke-width="3"/>
+      <circle r="8.5" fill="#dce3ea" stroke-width="2"/>
+      <circle r="3" fill="#66788c" stroke-width="1"/>
+      <g fill="#66788c" stroke="none">
+        <circle cx="0" cy="-5.5" r="1.5"/><circle cx="5.2" cy="-1.7" r="1.5"/>
+        <circle cx="3.2" cy="4.5" r="1.5"/><circle cx="-3.2" cy="4.5" r="1.5"/>
+        <circle cx="-5.2" cy="-1.7" r="1.5"/>
+      </g>
+    </g>
+    <g transform="translate(157 174)">
+      <circle r="15" fill="#172235" stroke-width="3"/>
+      <circle r="8.5" fill="#dce3ea" stroke-width="2"/>
+      <circle r="3" fill="#66788c" stroke-width="1"/>
+      <g fill="#66788c" stroke="none">
+        <circle cx="0" cy="-5.5" r="1.5"/><circle cx="5.2" cy="-1.7" r="1.5"/>
+        <circle cx="3.2" cy="4.5" r="1.5"/><circle cx="-3.2" cy="4.5" r="1.5"/>
+        <circle cx="-5.2" cy="-1.7" r="1.5"/>
+      </g>
+    </g>
+    <g transform="translate(185 174)">
+      <circle r="15" fill="#172235" stroke-width="3"/>
+      <circle r="8.5" fill="#dce3ea" stroke-width="2"/>
+      <circle r="3" fill="#66788c" stroke-width="1"/>
+      <g fill="#66788c" stroke="none">
+        <circle cx="0" cy="-5.5" r="1.5"/><circle cx="5.2" cy="-1.7" r="1.5"/>
+        <circle cx="3.2" cy="4.5" r="1.5"/><circle cx="-3.2" cy="4.5" r="1.5"/>
+        <circle cx="-5.2" cy="-1.7" r="1.5"/>
+      </g>
+    </g>
+  </g>
+</svg>

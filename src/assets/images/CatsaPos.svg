@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+
+    <!-- Remolino exterior -->
+    <path fill="#ED1B45" d="M256 35
+        C120 35 45 150 45 255
+        C45 372 132 470 256 470
+        C380 470 467 372 467 255
+        C467 150 392 35 256 35Z"></path>
+
+    <!-- Huecos del remolino -->
+    <path fill="#ffffff" d="M125 118
+        C195 70 295 65 365 110
+        C315 90 248 95 188 122
+        C160 135 138 150 125 118Z"></path>
+
+    <path fill="#ffffff" d="M386 142
+        C425 188 440 246 432 310
+        C424 270 407 220 382 178
+        C370 158 370 150 386 142Z"></path>
+
+    <path fill="#ffffff" d="M365 398
+        C305 438 220 445 145 410
+        C205 420 285 412 340 385
+        C355 378 362 384 365 398Z"></path>
+
+    <path fill="#ffffff" d="M88 300
+        C70 225 88 150 138 102
+        C108 145 98 210 104 282
+        C106 296 101 303 88 300Z"></path>
+
+    <!-- Aro blanco -->
+    <circle cx="256" cy="256" r="135" fill="#ffffff"></circle>
+
+    <!-- Centro azul -->
+    <circle cx="256" cy="256" r="70" fill="#232A56"></circle>
+
+    <!-- Remolinos interiores -->
+    <path d="M206 156
+           C250 140 315 145 345 182
+           C308 162 258 160 220 174" stroke="#ED1B45" stroke-width="12" stroke-linecap="round"></path>
+
+    <path d="M360 218
+           C372 255 368 300 342 335" stroke="#ED1B45" stroke-width="12" stroke-linecap="round"></path>
+
+    <path d="M304 368
+           C265 385 220 382 186 355" stroke="#ED1B45" stroke-width="12" stroke-linecap="round"></path>
+
+    <path d="M160 305
+           C145 260 155 210 185 180" stroke="#ED1B45" stroke-width="12" stroke-linecap="round"></path>
+
+</svg>

@@ -6,11 +6,17 @@ const Helper = React.lazy(() => import('./views/dashboard/Help'))
 //==================================================> ****** <===============================================
 const nVivo = React.lazy(() => import('./views/Operaciones/Pedidos/nVivo'))
 const nPTReal = React.lazy(() => import('./views/Operaciones/Pedidos/nPTReal'))
+const nUPedidos = React.lazy(() => import('./views/Operaciones/Pedidos/uPedidos'))
+
 //=========================================> VENTAS <========================================================
 const LCotizaciones = React.lazy(() => import('./views/ventas/LCotizaciones'))
 const LPreCotizaciones = React.lazy(() => import('./views/ventas/PreCotizaciones/LPreCotizaciones'))
-const CVencimiento = React.lazy(() => import('./views/ventas/CVencimiento'))
+//======> COTIZACIONES <=======
 const Cotizador = React.lazy(() => import('./views/ventas/Cotizador'))
+const CVencimiento = React.lazy(() => import('./views/ventas/CVencimiento'))
+const CotizadorMod = React.lazy(() => import('./views/ventas/Cotizaciones/CMod'))
+//==============================================================================================================
+
 const RCartera = React.lazy(() => import('./views/ventas/Cartera'))
 const AddObjCom = React.lazy(() => import('./views/ventas/ObjCom/AddObjCom'))
 const PrecProm = React.lazy(() => import('./views/ventas/PreProm/precioPromedio'))
@@ -20,6 +26,8 @@ const Clientes = React.lazy(() => import('./views/ventas/Clientes/clientes'))
 const Obras = React.lazy(() => import('./views/ventas/Obras/obras'))
 const LevObras = React.lazy(() => import('./views/ventas/Obras/LevObras'))
 const Facturas = React.lazy(() => import('./views/ventas/Facturas/Facturas'))
+const FacturasMail = React.lazy(() => import('./views/ventas/Facturas/FacturasMail'))
+const AClientes = React.lazy(() => import('./views/ventas/Clientes/clientesAsesor'))
 //=========================================> OPERACIONES <====================================================
 const RCicat = React.lazy(() => import('./views/cicat/Resumen/Resumen'))
 const RemiFal = React.lazy(() => import('./views/cicat/Remisiones/RemiFal'))
@@ -35,17 +43,22 @@ const ListPedidos = React.lazy(() => import('./views/Operaciones/Pedidos/Pedidos
 const Pedido = React.lazy(() => import('./views/Operaciones/Pedidos/LevantarPedido'))
 const PedidosEliminados = React.lazy(() => import('./views/Operaciones/Pedidos/Eliminados'))
 const PedidosMorosos = React.lazy(() => import('./views/Operaciones/Pedidos/Morosos'))
+const PFinales = React.lazy(() => import('./views/Operaciones/Pedidos/PFinales'))
 const InvAlmacen = React.lazy(() => import('./views/Operaciones/Inventarios/Almacen'))
 const CommandIntelisis = React.lazy(() => import('./views/Operaciones/Inventarios/CommandIntelisis'))
 const Cierres = React.lazy(() => import('./views/Operaciones/Cierres/Cierres'))
 
 //=========================================> PRODUCCIÓN <=======================================================
 const FDD = React.lazy(() => import('./views/Operaciones/Produccion/FDD'))
+//===========================================> TRACK <==========================================================
+const Localiza = React.lazy(() => import('./views/Operaciones/Track/Localiza'))
+const RepOlla = React.lazy(() => import('./views/Operaciones/Track/Rep'))
 //=========================================> LOGISTICA <========================================================
 const LPedidos = React.lazy(() => import('./views/logistica/LPedidos'))
 const PLinea = React.lazy(() => import('./views/logistica/PLinea'))
 const PedidosC = React.lazy(() => import('./views/logistica/Pedidos/PedidosC'))
 const TimePedidos = React.lazy(() => import('./views/logistica/Pedidos/TimeLinePedidos'))
+const PedidosMap = React.lazy(() => import('./views/logistica/Pedidos/Mapa'))
 //=========================================> INTERFAZ <==========================================================
 const IObras = React.lazy(() => import('./views/interfaz/Obras'))
 const IConfiguracion = React.lazy(() => import('./views/interfaz/Configuracion'))
@@ -62,10 +75,13 @@ const RProyeccion = React.lazy(() => import('./views/reportes/RProyeccion'))
 const RProductosV = React.lazy(() => import('./views/reportes/RProductosV'))
 const RObjCom = React.lazy(() => import('./views/reportes/ObjCom'))
 const RBombas = React.lazy(() => import('./views/reportes/RBombas'))
+const REstadias = React.lazy(() => import('./views/reportes/REstadias'))
 //=========================================> Calidad <============================================================
 const CostosPV = React.lazy(() => import('./views/Calidad/CostosPV'))
 const Formulaciones = React.lazy(() => import('./views/Calidad/Formulaciones'))
 const CLote = React.lazy(() => import('./views/Calidad/CLote'))
+const DisenosPen = React.lazy(() => import('./views/Calidad/DisenosPen'))
+const BitacorasPro = React.lazy(() => import('./views/interfaz/BitacoraProd'))
 //=========================================> EXTRAS <=============================================================
 const PreCierre = React.lazy(() => import('./views/utils/PreCierre'))
 const InterfazInt = React.lazy(() => import('./views/utils/InterfazInt'))
@@ -94,10 +110,6 @@ const routes = [
   { path: '/Operaciones/Pedidos/nVivo', name: 'Cotizaciones', element:nVivo },
   { path: '/Operaciones/Pedidos/PTReal', name: 'Pedidos', element:nPTReal },
   //------------------------------> VENTAS <----------------------------------------------
-  { path: '/ventas/LCotizacion', name: 'Cotizaciones', element:LCotizaciones },
-  { path: '/ventas/LPreCotizacion', name: 'PreCotizaciones', element:LPreCotizaciones },
-  { path: '/ventas/CVencimiento', name: 'Vencimiento', element:CVencimiento },
-  { path: '/ventas/Cotizador/:id', name: 'Cotizador', element:Cotizador },
   { path: '/reportes/RComision', name: 'Comisiones', element:RComision },
   { path: '/ventas/Cartera', name: 'Cartera', element:RCartera },
   { path: '/ventas/ObjCom', name: 'ObjCom', element:AddObjCom },
@@ -107,8 +119,17 @@ const routes = [
   { path: '/ventas/clientes', name: 'Clientes', element:Clientes },
   { path: '/ventas/obras', name: 'Obras', element:Obras },
   { path: '/ventas/LevObras', name: 'LevObras', element:LevObras },
+  { path: '/ventas/clientesAsesor', name: 'ClientesAsesor', element:AClientes }, 
+  //------------ COTIZACIONES --------------------
+  { path: '/ventas/LCotizacion', name: 'Cotizaciones', element:LCotizaciones },
+  { path: '/ventas/LPreCotizacion', name: 'PreCotizaciones', element:LPreCotizaciones },
+  { path: '/ventas/CVencimiento', name: 'Vencimiento', element:CVencimiento },
+  { path: '/ventas/Cotizador/:id', name: 'Cotizador', element:Cotizador },
+  { path: '/ventas/Cotizaciones/:CMod', name: 'CotizadorMod', element:CotizadorMod },
+  //----------------------------------------------------------------------------------------
   { path: '/reportes/RepObjCom', name: 'RObjCom', element:RObjCom },
   { path: '/Pedidos/Facturas', name: 'Facturas', element:Facturas },
+  { path: '/Pedidos/FacturasMail', name: 'FacturasMail', element:FacturasMail },  
   //------------------------------> OPERACIONES <---------------------------------------------------------------
   { path: '/Cicat/Resumen', name: 'Resumen', element:RCicat },
   { path: '/Cicat/Remisiones', name: 'Remisiones', element:RemiFal },
@@ -123,11 +144,16 @@ const routes = [
   { path: '/Operaciones/Pedidos/LevantarPedido', name: 'Pedido', element:Pedido },
   { path: '/Operaciones/Pedidos/Eliminados', name: 'Pedido Eliminado', element:PedidosEliminados },
   { path: '/Operaciones/Pedidos/Morosos', name: 'Pedidos Morosos', element:PedidosMorosos },
+  { path: '/Operaciones/Pedidos/PFinales', name: 'Pedidos Finales', element:PFinales },
   { path: '/Operaciones/Cierres', name: 'Cierres', element:Cierres },
+  { path: '/Operaciones/Pedidos/uPedidos', name: 'Pedidos', element:nUPedidos },
   { path: '/Inventario/Almacen', name: 'Almacen', element:InvAlmacen },
   { path: '/logistica/CommandIntelisis', name: 'CommandIntelisis', element:CommandIntelisis },
   //------------------------------> PRODUCCION <-----------------------------------------------------------------
   { path: '/Operaciones/Produccion/FDD', name: 'Fin de Día', element:FDD },
+  //------------------------------> TRACK <-----------------------------------------------------------------
+  { path: '/Operaciones/Track/Localiza', name: 'Localiza', element:Localiza },
+  { path: '/Operaciones/Track/Rep', name: 'Reporte de Olla', element:RepOlla },
   //------------------------------> MANTENIMIENTO <--------------------------------------------------------------
   { path: '/Operaciones/Mantenimiento/OrdenCompra', name: 'OCompra', element:OCompraMan },
   //------------------------------> LOGISTICA <------------------------------------------------------------------
@@ -135,6 +161,7 @@ const routes = [
   { path: '/logistica/PLinea', name: 'Pedidos Linea', element:PLinea },
   { path: '/logistica/Pedidos/PedidosC', name: 'PedidosC', element:PedidosC },
   { path: '/logistica/Pedidos/TimeLinePedidos', name: 'TimePedidos', element:TimePedidos },
+  { path: '/logistica/PedidosMap', name: 'Mapa', element:PedidosMap },
   //--------------------------------------------> INTERFAZ <-------------------------------
   { path: '/interfaz/Obras', name: 'IObras', element:IObras },
   { path: '/interfaz/Configuracion', name: 'IConfiguracion', element:IConfiguracion },
@@ -155,6 +182,8 @@ const routes = [
   { path: '/Calidad/CostosPV', name: 'Calidad', element: CostosPV},
   { path: '/Calidad/Formulaciones', name: 'Calidad', element: Formulaciones},
   { path: '/Calidad/CLote', name: 'Crear Lote', element: CLote},
+  { path: '/Calidad/DisenosPen', name: 'DISEÑOS PENDIENTES', element: DisenosPen},
+  { path: '/Calidad/BitacoraPro', name: 'Bitacoras Pro', element: BitacorasPro},
   //--------------------------------------------> EXTRAS <-------------------------------
   { path: '/Admin/Usuarios', name: 'Incidencias', element: Incidencias},
   { path: '/Admin/Catalogos/Categorias', name: 'CategoriaOC', element: CatObjCom},
@@ -170,7 +199,7 @@ const routes = [
   { path: '/reportes/RProyeccion', name: 'Proyeccion', element:RProyeccion },
   { path: '/reportes/RProductosV', name: 'RProductosV', element:RProductosV },
   { path: '/reportes/RBombas', name: 'RBombas', element:RBombas },
-  
+  { path: '/reportes/REstadias', name: 'REstadias', element:REstadias },
 ]
 
 export default routes

@@ -8,6 +8,7 @@ const baseUrl="http://apicatsa.catsaconcretos.mx:2543/api/";
 const baseUrl2="http://localhost:5001/api/";
 const baseUrlS="https://apicatsa2.catsaconcretos.mx:2533/api/";
 const baseUrl2S="https://localhost:5001/api/";
+const baseUrlDoc = "http://apicatsa.catsaconcretos.mx:2543/";
 //****************************************************************************************************************************************************************************** */
 // LOGIN
 // =================================================================
@@ -919,6 +920,33 @@ export async function getConcretos() {
         return false
     }
 }
+export async function GetBuscarForzados(nob,ncl,pla,tip) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        console.log(nob,ncl,pla,tip)
+        const response = await axios.get(baseUrl+'Catalogo/GetBuscarObrasF/'+nob+','+ncl+','+pla+','+tip, confi_ax);
+        if (response.data && response.data.length > 0) {
+            const obj = response.data;
+            if(obj.length > 0)
+            {
+                return obj;
+            }else{return false}
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
 //****************************************************************************************************************************************************************************** */
 //LOGISTICA
     // Pedidos
@@ -963,6 +991,34 @@ export async function getPedidosList(planta, FI, FF) {
         const fcaF = FormatoFca(FF);
         //------------------------------------------------------------------------------------------------------------------------------------------------------
         const response = await axios.get(baseUrl+'Logistica/GetPedidos/'+planta+","+fcaI+","+fcaF+","+cookies.get('Usuario'), confi_ax);
+        if (response.data && response.data.length > 0) {
+            const obj = response.data;
+            if(obj.length > 0)
+            {
+                return obj;
+            }else{return false}
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function getTruckPro(FI, FF, Planta) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const fcaI = FormatoFca(FI);
+        const fcaF = FormatoFca(FF);
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Operaciones/GetTruck/'+fcaI+","+fcaF+","+Planta/*cookies.get('Usuario')*/, confi_ax);
         if (response.data && response.data.length > 0) {
             const obj = response.data;
             if(obj.length > 0)
@@ -1080,6 +1136,38 @@ export  async function setPedidoComentario(idPedido, comentario, planta)
         //------------------------------------------------------------------------------------------------------------------------------------------------------
         const response = await axios.post(baseUrl+'Logistica/SetIncidenciaPedido', data+','+usuario, confi_ax);
         var obj = response.data;
+        if(obj)
+        {
+            return true
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false;
+    }    
+}
+export  async function setUpdPedidos(datos)
+{
+    let usuario = cookies.get('Usuario');
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const body = {
+            pedido: datos
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.post(baseUrl+'Comercial/UpdPedidos', datos, confi_ax);
+        var obj = response.data;
+        console.log(obj)
         if(obj)
         {
             return true
@@ -1350,6 +1438,35 @@ export  async function getPedidoMoroso(FI, FF)
         const response = await axios.get(baseUrl+'Operaciones/GetPedidosMorosos/'+fcaI+","+fcaF, confi_ax);
         var obj = response.data;
         console.log(obj)
+        if(obj.length > 0)
+        {
+            return obj
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false;
+    }    
+}
+export  async function getUPedidos(FI, FF)
+{
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const fcaI = FormatoFca(FI);
+        const fcaF = FormatoFca(FF);
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Operaciones/GetUltimosPedidos/'+fcaI+","+fcaF, confi_ax);
+        var obj = response.data;
         if(obj.length > 0)
         {
             return obj
@@ -2239,7 +2356,7 @@ export async function setRemisiones(planta, remi, FI) {
         return false
     }
 }
-export async function getCierres(planta, FI, FF) {
+export async function getCierres(planta, FI) {
     try
     {
         let confi_ax = {
@@ -2252,12 +2369,110 @@ export async function getCierres(planta, FI, FF) {
         };
         const fcaI = FormatoFca(FI);
         const fcaIni = fcaI.split('-');
+        let auxFcaI = fcaIni[0]+"-"+fcaIni[1]+"-"+fcaIni[2];
+        const response = await axios.get(baseUrl+"Operaciones/GetCierres/"+planta+","+auxFcaI, confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+//GPS
+export async function getDevicesGps() {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const response = await axios.get(baseUrl+"Gps/GetDevicesGPS/", confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function setPosGPS(deviceId,FI,FF) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const fcaI = FormatoFca(FI);
         const fcaF = FormatoFca(FF);
-        const fcaFin = fcaF.split('-');
-        let auxFcaI = fcaIni[2]+"-"+fcaIni[0]+"-"+fcaIni[1];
-        let auxFcaF = fcaFin[2]+"-"+fcaFin[0]+"-"+fcaFin[1];
         //------------------------------------------------------------------------------------------------------------------------------------------------------
-        const response = await axios.get(baseUrl+"Operaciones/cierreInv/"+planta+","+auxFcaI+","+auxFcaF, confi_ax);
+        const response = await axios.get(baseUrl+"Gps/SincronizarPosiciones/"+deviceId+","+fcaI+","+fcaF, confi_ax);
+        if (response.data && response.data.length > 0) {
+            const obj = response.data;
+            if(obj.length > 0)
+            {
+                return obj;
+            }else{return false}
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function getGPSUnidad(FI, FF, Unidad) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const fcaI = FormatoFca(FI);
+        const fcaF = FormatoFca(FF);
+        const response = await axios.get(baseUrl+"Gps/GetPosicion/"+fcaI+","+fcaF+","+Unidad, confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function getGPSLocaliza(Unidad) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const response = await axios.get(baseUrl+"Gps/GetLocalizacion/"+Unidad, confi_ax);
         if (response.data) {
             const obj = response.data;
             return obj;
@@ -2394,6 +2609,34 @@ export async function getObra(nc) {
         };
         //------------------------------------------------------------------------------------------------------------------------------------------------------
         const response = await axios.get(baseUrl+'Comercial/GetHistorialClientesObra/'+nc, confi_ax);
+        if (response.data && response.data.length > 0) {
+            const obj = response.data;
+            if(obj.length > 0)
+            {
+                return obj;
+            }else{return false}
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function getEstadias(FI,FF,PLANTA) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const fcaI = FormatoFca(FI);
+        const fcaF = FormatoFca(FF);
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Operaciones/GetEstadias/'+fcaI+','+fcaF+','+PLANTA, confi_ax);
         if (response.data && response.data.length > 0) {
             const obj = response.data;
             if(obj.length > 0)
@@ -2584,6 +2827,176 @@ export  async function updateMasivo(fecha)
         return false
     }    
 }
+export async function getDisenosPen(FI, FF) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //----------------------------------------------------------------------------------------------------------------------------------------------
+        const fcaI = FormatoFca(FI);
+        const fcaF = FormatoFca(FF);
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Calidad/GetProductosPen', confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        console.log(error);
+        return false
+    }
+}
+export async function getProductosPen() {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Calidad/GetProductosTmp', confi_ax);
+        
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        console.log(error);
+        return false
+    }
+}
+export async function getDisenosIP(producto, planta) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //----------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Calidad/GetDisenosMP/'+producto+','+planta, confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        console.log(error);
+        return false
+    }
+}
+export async function setDesignPen(datos){
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.post(baseUrl+'Calidad/UpdDesignPen',JSON.stringify(datos), confi_ax);
+        console.log(response)
+        if (response.data && response.data.length > 0) {
+            const obj = response.statusText;
+            if(obj == "OK")
+            {
+                return obj;
+            }else{return false}
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false
+    }
+};
+export async function setComentarioDes(producto, planta, obs){
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const datos = {
+            Producto:producto,
+            Planta:planta,
+            Observacion:obs
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.post(baseUrl+'Calidad/UpdDesignCom',datos, confi_ax);
+        if (response.data && response.data.length > 0) {
+            const obj = response.statusText;
+            if(obj == "OK")
+            {
+                return obj;
+            }else{return false}
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false
+    }
+};
+export async function setProductoPen(producto, planta){
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const datos = {
+            Producto:producto,
+            Planta:planta
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.post(baseUrl+'Calidad/UpdProductoPen',datos, confi_ax);
+        if (response.data && response.data.length > 0) {
+            const obj = response.data;
+            if(obj.length > 0)
+            {
+                return obj;
+            }else{return false}
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false
+    }
+};
 //--->LOTE
 export async function getMuestreo(planta, remision, tipo) {
     try
@@ -2877,6 +3290,63 @@ export async function suCal(datos, tipo) {
         return false
     }
 }
+export async function getProductos(planta, producto) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Calidad/GetProductosCommand/'+planta+','+producto, confi_ax);
+        if (response.data && response.data.length > 0) {
+            const obj = response.data;
+            if(obj.length > 0)
+            {
+                return obj;
+            }else{return false}
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function updProductoSC(planta, producto) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        let vurl =  baseUrl+'Calidad/UpdProductoCommand';
+        const data = {
+            "Planta":planta,
+            "Producto":producto
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.post(vurl,data, confi_ax);
+        if (response.data && response.data.length > 0) {
+            const obj = response.statusText;
+            if(obj == "OK")
+            {
+                return obj;
+            }else{return false}
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
 //-->
 //****************************************************************************************************************************************************************************** */
 // VENTAS
@@ -2966,6 +3436,60 @@ export  async function getCotizacionId(idCotizacion)
         return false;
     }    
 }
+export  async function getCotizacionDId(idCotizacion)
+{
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Comercial/GetCotizacionDId/'+idCotizacion, confi_ax);
+        var obj = response.data;
+        if(obj.length > 0)
+        {
+            return obj
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false;
+    }    
+}
+export  async function setCotUpd(datos)
+{
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.post(baseUrl+'Comercial/setDetalleCot', datos, confi_ax);
+        var obj = response.data;
+        console.log(obj)
+        if(obj)
+        {
+            return true
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false;
+    }    
+}
+
 // --- Función API
 export async function setUpdFcaVenc(idCotizacion, fcaV) {
   try {
@@ -3433,6 +3957,183 @@ export async function getFacturas(FI, FF) {
         return false
     }
 }
+export async function getFacturasMail(FI, FF) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const fcaI = FormatoFca(FI);
+        const fcaF = FormatoFca(FF);
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Inte/GetCorreosFacturas/'+fcaI+','+fcaF, confi_ax);
+        if (response.data && response.data.length > 0) {
+            const obj = response.data;
+            if(obj.length > 0)
+            {
+                return obj;
+            }else{
+                return false
+            }
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function sendCopyFacturas() {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Inte/ExecCorreoFacturas', confi_ax);
+        console.log(response.data);
+        if (response.status === 200) {
+            return response.data;
+        }
+
+        return false;
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function descargaFile(ruta){
+
+    try {
+
+        const rutaFix = ruta.replaceAll('\\', '/');
+
+        const url = encodeURI(
+            `${baseUrlDoc}Uploads/Facturas/${rutaFix}`
+        );
+        console.log(url)
+        const response = await axios.get(url, {
+            responseType: 'blob'
+        });
+
+        const blob = new Blob([response.data]);
+
+        const blobUrl = window.URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+
+        link.href = blobUrl;
+
+        link.download = rutaFix.split('/').pop();
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        window.URL.revokeObjectURL(blobUrl);
+
+    } catch (error) {
+
+        console.error(error);
+
+    }
+}
+export async function getAsesores() {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Usuarios/GetAsesores', confi_ax);
+        if (response.data && response.data.length > 0) {
+            const obj = response.data;
+            if(obj.length > 0)
+            {
+                return obj;
+            }else{
+                return false
+            }
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function getAsesoresClientes(cod_ven) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Comercial/ClientesVendedor/'+cod_ven, confi_ax);
+        if (response.data && response.data.length > 0) {
+            const obj = response.data;
+            if(obj.length > 0)
+            {
+                return obj;
+            }else{
+                return false
+            }
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function getObrasClientes(cod_cli) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Comercial/ClientesObras/'+cod_cli, confi_ax);
+        if (response.data && response.data.length > 0) {
+            const obj = response.data;
+            if(obj.length > 0)
+            {
+                return obj;
+            }else{
+                return false
+            }
+        }else{return false}
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
 //------------------------------------------------------------------
 export async function getClientesCartera(planta) {
     try
@@ -3873,6 +4574,85 @@ export async function setCotizaCantCot(datos){
         return false
     }
 }
+export async function getPedidosF(FI, FF) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //------------------------------------------------------------------------------------------------------------------------------------------------------
+        const fcaI = format(FI, 'yyyy-MM-dd');
+        const fcaF = format(FF, 'yyyy-MM-dd');
+        const response = await axios.get(baseUrl+'Operaciones/GetPedidosF/'+fcaI+','+fcaF, confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        console.log(error);
+        return false
+    }
+}
+export async function getDisenosF(planta, producto, nRem) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //----------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Operaciones/GetPedidoD/'+planta+','+producto+','+nRem, confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        console.log(error);
+        return false
+    }
+}
+export async function getRemisionF(remision) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        //----------------------------------------------------------------------------------------------------------------------------------------------
+        const response = await axios.get(baseUrl+'Operaciones/GetPedidoR/'+remision, confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
 //---OBJ COMERCIAL
 export async function saveOCAs(data) {
     try
@@ -4074,9 +4854,9 @@ export async function getAlkon(FI)
                 "Authorization": "Bearer "+cookies.get('token'),
             },
         };
-        const fcaI = FormatoFca(FI);
+        //const fcaI = FormatoFca(FI);
         //------------------------------------------------------------------------------------------------------------------------------------------------------
-        const response = await axios.get(baseUrl+'CB/GetSendAlkon/'+fcaI, confi_ax);
+        const response = await axios.get(baseUrl+'CB/GetSendAlkon/'+FI, confi_ax);
         var obj = response.data;
         if(obj.length > 0)
         {

@@ -7,7 +7,7 @@ import DataTable from 'react-data-table-component';
 import "react-datepicker/dist/react-datepicker.css";
 import 'rc-time-picker/assets/index.css';
 import { useNavigate } from "react-router-dom";
-import { GetClienteObraI, SetRenewObra,convertArrayOfObjectsToCSV} from '../../../Utilidades/Funciones';
+import { GetClienteObraI, SetRenewObra, GetBuscarForzados, convertArrayOfObjectsToCSV} from '../../../Utilidades/Funciones';
 import {
   CButton,
   CBadge,
@@ -20,16 +20,19 @@ import {
   CModalBody,
   CModalFooter,
   CFormInput,
+  CFormLabel,
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import {
+  cilCheck,
   cilCloudDownload,
   cilLoopCircular,
   cilPlus,
-  cilSearch
+  cilSearch,
+  cilUserX,
+  cilWarning
 } from '@coreui/icons'
 import { generarPDF } from "./../../utils/CotizacionPDF";
-
 import BuscadorDT from '../../base/parametros/BuscadorDT'
 import Plantas from '../../base/parametros/Plantas'
 import { Rol } from '../../../Utilidades/Roles'
@@ -40,12 +43,21 @@ const Obras = () => {
     const [posts, setPosts] = useState([]);
     //--------------- MODALS ---------------------------------
     const [mNCliente, setMNCliente] = useState(false);
+    const [mClienteFor, setMClienteF] = useState(false);
     //------------------Shows---------------------------------
     const [shDiv, setShDiv] = useState(false);
     //Cliente
     const[n_cliente, setNClie] = useState("");
     const[n_obra, setNObra] = useState("");
     const[txtNombre, setTxtNombre] = useState("");
+    const[n_obraF, setNObraF] = useState("");
+    const[obraF, setObraF] = useState("");
+    const[n_clienteF, setNClienteF] = useState("");
+    const[clienteF, setClienteF] = useState("");
+    const[plantaF, setPlantaF] = useState("");
+    const[fechaCOF, setFechaOF] = useState("");
+    const[direccionF, setDireccionF] = useState("");
+    const[estatusF, setEstatusF] = useState(true);
     //--DT Clientes
     const [dtClientes, setDTClientes] = useState([]);
     const [dtPendientes, setDTPendientes] = useState([]);
@@ -119,6 +131,60 @@ const Obras = () => {
             Swal.fire("Error", "No se pudo obtener la información", "error");
         }    
     }
+    const btnMCliente = async() =>{
+      setMClienteF(true);
+    }
+    const btnBuscarCliente = async() =>{
+      Swal.fire({
+        title: 'Cargando...',
+        text: 'Estamos obteniendo la información...',
+        didOpen: () => {
+            Swal.showLoading();  // Muestra la animación de carga
+        }
+      });
+      try {
+        const bO = await GetBuscarForzados(n_obraF,'-','-','BO');
+        const datosBO = bO[0];
+        Swal.close(); 
+        if (datosBO) {
+          setNClienteF(datosBO.NoCliente);
+          setObraF(datosBO.Obra);
+          setClienteF(datosBO.NoCliente);
+          setPlantaF(datosBO.Planta);
+          if(datosBO.NoCliente){
+            const bC = await GetBuscarForzados(n_obraF,datosBO.NoCliente,'-','BC');
+            const datosBC = bC[0];
+            console.log('🎃')
+            console.log(datosBC)
+            setFechaOF(datosBC.FechaCreacion)
+            setClienteF(datosBC.Nombre);
+            if(datosBC.Nombre){
+              const bB = await GetBuscarForzados(n_obraF,datosBO.NoCliente,'-','BB');
+              const bI = await GetBuscarForzados(n_obraF,datosBO.NoCliente,'-','BI');
+              if(bI.length > 0){
+                const valFiltrados = bI.filter(bI => 
+                  bI.OBRA.toString().includes(n_obraF.toString())
+                );
+                
+                console.log(valFiltrados)
+                if(valFiltrados.length > 0){
+                  setDireccionF(valFiltrados[0].DIRECCION ?? "");
+                }else{
+                  setDireccionF("");
+                }
+              }
+            }
+          }
+        } else {
+          setEstatusF(false);
+          Swal.close();
+        }
+      } catch (error) {
+          // Cerrar el loading y mostrar el error
+          Swal.close();
+          Swal.fire("Error", "No se pudo obtener la información", "error");
+      }    
+    }
     const getCliente = async() =>{
         try{
             if(plantasSel.length > 0){
@@ -174,6 +240,25 @@ const Obras = () => {
         Swal.close();
         Swal.fire("Error", "No se pudo obtener la información", "error");
       }    
+    }
+    const forzarObra = async() => {
+      Swal.fire({
+        title: 'Forzando...',
+        text: 'Estamos procesando la información...',
+        didOpen: () => {
+            Swal.showLoading();  // Muestra la animación de carga
+        }
+      });
+      try{
+        console.log(plantaF, n_clienteF, n_obraF);
+        const datos = await GetBuscarForzados(n_obraF, n_clienteF, plantaF, 'IN');
+        Swal.close();  // Cerramos el loading
+        Swal.fire("Éxito", "Se Forzo Exitosamente", "success");
+        setMClienteF(false);
+        Pendientes();
+      }catch(error){
+        console.log(error)
+      }
     }
     //--------------------------- COLS -----------------------------------------------
     const colClie = [
@@ -479,6 +564,9 @@ const Obras = () => {
     const hn_obra = (e) =>{
         setNObra(e.target.value)
     };
+    const hn_obraF = (e) =>{
+        setNObraF(e.target.value)
+    };
     //******************************************************** */
     // Descargar CSV
     const downloadCSV = () => {
@@ -507,7 +595,7 @@ const Obras = () => {
             plantasSel={plantasSel}
           />
         </CCol>
-        <CCol xs={12} md={4} className='mt-4'>
+        <CCol xs={12} md={5} className='mt-4'>
             <CButton color='info' style={{"color":"white"}} onClick={btnBuscar} > 
                 <CIcon icon={cilSearch} />
                 {' '}Buscar
@@ -520,8 +608,12 @@ const Obras = () => {
                 <CIcon icon={cilPlus} />
                 {' '}New
             </CButton>
+            <CButton color='danger' style={{"color":"white"}} onClick={() => btnMCliente()}> 
+                <CIcon icon={cilWarning} />
+                {' '}Forzar
+            </CButton>
         </CCol>        
-        <CCol xs={12} md={4}>
+        <CCol xs={12} md={3}>
             <BuscadorDT value={vBPlanta} onChange={onFindBusqueda} onSearch={fBusqueda} />
         </CCol>
       </CRow>
@@ -627,6 +719,143 @@ const Obras = () => {
               Migrar
             </CButton>
             <CButton color="secondary" onClick={() => setMNCliente(false)}>
+              Cerrar
+            </CButton>
+          </CModalFooter>
+          </CModal>
+        {/* Modal Nuevo Cliente */}
+          <CModal
+            backdrop="static"
+            visible={mClienteFor}
+            onClose={() => setMClienteF(false)}
+          >
+          <CModalHeader>
+            <CModalTitle>Nueva Obra</CModalTitle>
+          </CModalHeader>
+          <CModalBody>
+            <CRow className='mt-2 mb-2'>
+              <CCol xs={12} md={6}>
+                <CFormInput
+                  type="text"
+                  floatingClassName="mb-3"
+                  floatingLabel="No. Obra"
+                  placeholder="---"
+                  value={n_obraF}
+                  onChange={hn_obraF}
+                />
+              </CCol>
+              <CCol xs={12} md={3}>
+                    <CButton color='primary' onClick={btnBuscarCliente}> 
+                    <CIcon icon={cilSearch} />
+                    {' '}Buscar
+                    </CButton>
+                </CCol>
+            </CRow>
+            <CRow className='mt-2 mb-2'>
+              <CCol xs={12} md={4}>
+                <CFormInput
+                  type="text"
+                  floatingClassName="mb-3"
+                  floatingLabel="Planta"
+                  placeholder="-"
+                  value={plantaF ?? ""}
+                  disabled
+                />
+              </CCol>
+              <CCol xs={12} md={4}>
+                <CFormInput
+                  type="text"
+                  floatingClassName="mb-3"
+                  floatingLabel="No. Cliente"
+                  placeholder="0"
+                  value={n_clienteF ?? ""}
+                  disabled
+                />
+              </CCol>
+              <CCol xs={12} md={4}>
+                <CFormInput
+                  type="text"
+                  floatingClassName="mb-3"
+                  floatingLabel="Fecha Creación"
+                  placeholder="0"
+                  value={fechaCOF ?? ""}
+                  disabled
+                />
+                </CCol>
+            </CRow>
+            <CRow>
+              <CCol xs={12} md={6}>
+                <CFormInput
+                  type="text"
+                  floatingClassName="mb-3"
+                  floatingLabel="Nombre"
+                  placeholder="0"
+                  value={clienteF ?? ""}
+                  disabled
+                />
+              </CCol>
+              <CCol xs={12} md={6}>
+                <CFormInput
+                  type="text"
+                  floatingClassName="mb-3"
+                  floatingLabel="Obra"
+                  placeholder="0"
+                  value={obraF ?? ""}
+                  disabled
+                />
+              </CCol>
+            </CRow>
+            <CRow className='mt-2 mb-2'>
+              <CCol xs={12} md={3}>
+                <CFormLabel>ESTATUS</CFormLabel>
+              </CCol>
+              <CCol xs={12} md={6}>
+                {estatusF? (
+                    <CBadge color='danger' textBgColor='primary'>PASO SIN PROBLEMA <CIcon icon={cilCheck}></CIcon></CBadge>
+                ):(
+                    <CBadge color='primary' textBgColor='primary'>AUN NO PASA<CIcon icon={cilUserX}></CIcon></CBadge>
+                )}
+              </CCol>
+            </CRow>
+            <h3>INFO EN INTELISI</h3>
+            <CRow className='mt-2 mb-2'>
+              <CCol xs={12} md={4}>
+                <CFormInput
+                  type="text"
+                  floatingClassName="mb-3"
+                  floatingLabel="No Obra"
+                  placeholder="0"
+                  value={n_obraF ?? ""}
+                  disabled
+                />
+              </CCol>
+              <CCol xs={12} md={6}>
+                <CFormInput
+                  type="text"
+                  floatingClassName="mb-3"
+                  floatingLabel="Cliente"
+                  placeholder="0"
+                  value={clienteF ?? ""}
+                  disabled
+                />
+              </CCol>
+              <CCol xs={12} md={12}>
+                <CFormInput
+                  type="text"
+                  floatingClassName="mb-3"
+                  floatingLabel="Dirección"
+                  placeholder="0"
+                  value={direccionF ?? ""}
+                  disabled
+                />
+              </CCol>
+            </CRow>
+          </CModalBody>
+          <CModalFooter>
+            <CButton color="primary" disabled={estatusF} onClick={forzarObra}>
+              Forzar
+            </CButton>
+            <CButton color="secondary" onClick={() => setMClienteF(false)}>
               Cerrar
             </CButton>
           </CModalFooter>

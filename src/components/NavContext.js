@@ -55,6 +55,15 @@ import {
   cilVerticalAlignBottom,
   cilVerticalAlignCenter,
   cilClosedCaptioning,
+  cilListFilter,
+  cilSend,
+  cilBook,
+  cilMap,
+  cilPenAlt,
+  cilBrightness,
+  cilLibraryBuilding,
+  cilRouter,
+  cilPin,
 } from '@coreui/icons'
 import { CNavGroup, CNavItem, CNavTitle } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
@@ -86,6 +95,7 @@ const NavProvider = ({ children }) => {
     const userIsDirector = Rol('Direccion')
     const userIsJP = Rol('JefePlanta')
     const userIsDosif = Rol('Dosificador')
+    const userIsCalidad = Rol('Calidad')
     const productivo = false
     nav = [
       ...(userIsVentas ||
@@ -158,7 +168,17 @@ const NavProvider = ({ children }) => {
                           to: '/ventas/CVencimiento',
                           icon: <CIcon icon={cilClock} customClassName="nav-icon" />,
                         },
-                        ]
+                      ]
+                    :[]),
+                    ...(userIsAdminTI
+                    ?[
+                        {
+                          component: CNavItem,
+                          name: 'Modificacion',
+                          to: '/ventas/Cotizaciones/CMod',
+                          icon: <CIcon icon={cilPenAlt} customClassName="nav-icon" />,
+                        },
+                      ]
                     :[]),
                   ],
                   },
@@ -179,6 +199,16 @@ const NavProvider = ({ children }) => {
                               name: 'Ver Pedidos',
                               to: '/logistica/LPedidos',
                               icon: <CIcon icon={cilCheck} customClassName="nav-icon" />,
+                            },
+                          ]
+                        : []),
+                      ...(userIsAdminTI || userIsAdmin || userIsCVentas || userIsOperacion
+                        ? [
+                            {
+                              component: CNavItem,
+                              name: 'Pedidos Mapa',
+                              to: '/logistica/PedidosMap',
+                              icon: <CIcon icon={cilMap} customClassName="nav-icon" />,
                             },
                           ]
                         : []),
@@ -226,6 +256,12 @@ const NavProvider = ({ children }) => {
                               to: '/Operaciones/Pedidos/Morosos',
                               icon: <CIcon icon={cilClock} customClassName="nav-icon" />,
                             },
+                            {
+                              component: CNavItem,
+                              name: 'Pedidos por dia',
+                              to: '/Operaciones/Pedidos/UPedidos',
+                              icon: <CIcon icon={cilAirplay} customClassName="nav-icon" />,
+                            },
                           ]
                         : []),
                     ],
@@ -239,6 +275,12 @@ const NavProvider = ({ children }) => {
                     name: 'Facturas',
                     to: '/Pedidos/Facturas',
                     icon: <CIcon icon={cilNotes} customClassName="nav-icon" />,
+                  },
+                  {
+                    component: CNavItem,
+                    name: 'Correos Facturas',
+                    to: '/Pedidos/FacturasMail',
+                    icon: <CIcon icon={cilSend} customClassName="nav-icon" />,
                   },
                 ]
               : []),
@@ -336,6 +378,16 @@ const NavProvider = ({ children }) => {
                     },
                   ]
                 : []),
+            ...(userIsAdminTI || userIsDirector
+                ? [
+                    {
+                      component: CNavItem,
+                      name: 'Clientes por Asesor',
+                      to: '/Ventas/clientesAsesor',
+                      icon: <CIcon icon={cilListFilter} customClassName="nav-icon" />,
+                    },
+                  ]
+                : []),    
             ...(userIsAdminTI || userIsDirector 
                 ? [
                   {
@@ -370,7 +422,7 @@ const NavProvider = ({ children }) => {
               : []),  
           ]
         : []),
-      ...(userIsAdmin || userIsOperacion || userIsGerenteP || userIsJP || userIsAdminTI || userIsAuxGer || userIsDosif
+      ...(userIsAdmin || userIsOperacion || userIsGerenteP || userIsJP || userIsAdminTI || userIsAuxGer || userIsCalidad ||userIsDosif
         ? [
             {
               component: CNavTitle,
@@ -532,6 +584,15 @@ const NavProvider = ({ children }) => {
                       ? [
                         {
                           component: CNavItem,
+                          name: 'Pedidos Finales',
+                          to: '/Operaciones/Pedidos/PFinales',
+                          icon: <CIcon icon={cilBook} customClassName="nav-icon" />
+                        },
+                      ]:[]),
+                      ...(userIsOperacion || userIsAdmin || userIsGerenteP || userIsJP || userIsAuxGer
+                      ? [
+                        {
+                          component: CNavItem,
                           name: 'Reporte Pedidos Cancelados',
                           to: '/Operaciones/Pedidos/RPCancelados',
                           icon: <CIcon icon={cilFile} customClassName="nav-icon" />
@@ -571,9 +632,39 @@ const NavProvider = ({ children }) => {
                 },
               ]
             :[]),
+            ...(userIsOperacion || userIsAdmin || userIsAdminTI || userIsAuxGer || userIsJP || userIsCalidad
+              ? [
+                {
+                  component: CNavGroup,
+                  name: 'Rutas',
+                  to: '/Track',
+                  icon: <CIcon icon={cilPin} customClassName="nav-icon" />,
+                  items: [
+                    ...(userIsOperacion || userIsAdmin || userIsGerenteP || userIsJP || userIsAuxGer || userIsCalidad
+                      ? [
+                        {
+                          component: CNavItem,
+                          name: 'Localiza',
+                          to: '/Operaciones/Track/Localiza',
+                          icon: <CIcon icon={cilCursor} customClassName="nav-icon" />
+                        },
+                      ]:[]),
+                    ...(userIsOperacion || userIsAdmin || userIsGerenteP || userIsJP || userIsAuxGer || userIsCalidad
+                      ? [
+                        {
+                          component: CNavItem,
+                          name: 'Reporte Olla',
+                          to: '/Operaciones/Track/Rep',
+                          icon: <CIcon icon={cilNotes} customClassName="nav-icon" />
+                        },
+                      ]:[]),  
+                  ],
+                },
+              ]
+            :[]),
           ]
         : []),
-        ...(userIsAdminTI
+        ...(userIsAdminTI || userIsCalidad
           ? [
               {
                 component: CNavTitle,
@@ -598,7 +689,7 @@ const NavProvider = ({ children }) => {
                 to: '/Calidad/CLote',
                 icon: <CIcon icon={cilBadge} customClassName="nav-icon" />,
               },
-              ...(userIsAdminTI
+              ...(userIsAdminTI || userIsCalidad
               ? [
                   {
                     component: CNavItem,
@@ -612,6 +703,30 @@ const NavProvider = ({ children }) => {
                     to: '/Calidad/Formulaciones',
                     icon: <CIcon icon={cilDollar} customClassName="nav-icon" />,
                   },
+                  ...(userIsAdmin || userIsAdminTI ||userIsCalidad
+                    ?[
+                  {
+                    component: CNavGroup,
+                    name: 'Diseños',
+                    to: '/Calidad/DP',
+                    icon: <CIcon icon={cilBuilding} customClassName="nav-icon" />,
+                    items: [
+                      {
+                        component: CNavItem,
+                        name: 'Diseños',
+                        icon: <CIcon icon={cilBrightness} customClassName="nav-icon" />,
+                        to: '/Calidad/DisenosPen',
+                      },
+                      {
+                        component: CNavItem,
+                        name: 'Bitacora Pro',
+                        icon: <CIcon icon={cilHistory} customClassName="nav-icon" />,
+                        to: '/Calidad/BitacoraPro',
+                      },
+                    ],
+                  },
+                ]
+                  : []),
               ]:[]),
             ]
           : []),
@@ -938,6 +1053,12 @@ const NavProvider = ({ children }) => {
                   name: 'Bombas',
                   to: '/reportes/RBombas',
                   icon: <CIcon icon={cilTruck} customClassName="nav-icon" />,
+                },
+                {
+                  component: CNavItem,
+                  name: 'Estadias',
+                  to: '/reportes/REstadias',
+                  icon: <CIcon icon={cilLibraryBuilding} customClassName="nav-icon" />,
                 },
               ],
             },

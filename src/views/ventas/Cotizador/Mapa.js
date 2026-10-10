@@ -18,7 +18,7 @@ const Mapa = ({coords, cordsPlanta, markerPositionO, markerPositionR, onMarkerPo
     const [zoom, setZoom] = useState(6);
     const [locMarkerPosition, setLocMarkPos] = useState(markerPositionO)
     const [locMarkerCotizacion, setLocMarkCot] = useState(markerPositionR)
-    
+
     useEffect(() => {
         //handleReset();
         if(cordsPlanta.Lat !== null && cordsPlanta.Lon !== null){

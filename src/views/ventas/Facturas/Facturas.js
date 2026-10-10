@@ -23,7 +23,7 @@ import FechaI from '../../base/parametros/FechaInicio'
 import FechaF from '../../base/parametros/FechaFinal'
 import {CIcon} from '@coreui/icons-react'
 import { cilCloudDownload, cilLoopCircular, cilSearch } from '@coreui/icons';
-import {getFacturas, setUpdFcaVenc} from '../../../Utilidades/Funciones'
+import {getFacturas, setUpdFcaVenc, descargaFile} from '../../../Utilidades/Funciones'
 import { format } from 'date-fns';
 
 const Facturas = () => {
@@ -65,7 +65,7 @@ const Facturas = () => {
                             <CButton
                                 style={{ color: 'white' }}
                                 color="primary"
-                                onClick={() => downloadDoc(row.ID, row.Direccion,'PDF')}
+                                onClick={() => downloadDoc(row.ID, row.PDF,'PDF')}
                                 size="sm"
                                 className="me-2"
                                 title="PDF"
@@ -77,7 +77,7 @@ const Facturas = () => {
                             <CButton
                                 style={{ color: 'white' }}
                                 color="warning"
-                                onClick={() => downloadDoc(row.ID, row.Direccion,'XML')}
+                                onClick={() => downloadDoc(row.ID, row.XML,'XML')}
                                 size="sm"
                                 className="me-2"
                                 title="XML"
@@ -162,11 +162,48 @@ const Facturas = () => {
     const getFacturasList = async () =>{
         const auxFcaI = format(vFechaI, 'yyyy/MM/dd');
         const auxFcaF = format(vFcaF, 'yyyy/MM/dd');
+        Swal.fire({
+            title: 'Cargando...',
+            text: 'Estamos obteniendo la información...',
+            didOpen: () => {
+                Swal.showLoading();  // Muestra la animación de carga
+            }
+        });
         try {
             const data = await getFacturas(auxFcaI, auxFcaF);
             if (data) {
-                setShDiv(true)
-                setDTFact(data);
+                Swal.close();
+                setShDiv(true);
+                const agrupados = Object.values(
+                    data.reduce((acc, item) => {
+                        if (!acc[item.ID]) {
+
+                            acc[item.ID] = {
+                                ...item,
+                                XML: null,
+                                PDF: null
+                            };
+                        }
+
+                        const ext = item.Direccion
+                            .split('.')
+                            .pop()
+                            .toUpperCase();
+
+                        if (ext === 'XML') {
+                            acc[item.ID].XML = item.Direccion;
+                        }
+
+                        if (ext === 'PDF') {
+                            acc[item.ID].PDF = item.Direccion;
+                        }
+
+                        return acc;
+
+                    }, {})
+                );
+                console.log(agrupados);
+                setDTFact(agrupados);
             } else {
                 Swal.fire("No se encontraron datos", "El número de cotización no es válido", "error");
             }
@@ -198,17 +235,10 @@ const Facturas = () => {
         });
     }
     const downloadD = async (id, ruta, tipo) => {
-        const valFiltrados = dtFact.filter(data => 
-            data.ID === id &&
-            data.Direccion.toUpperCase().endsWith(`.${tipo.toUpperCase()}`)
-        );
-        if (!valFiltrados.length) {
-            return;
-        }
-        const direccion = valFiltrados[0].Direccion;
-        // Quitar extensión
-        const rutaSinExtension = direccion.replace(/\.[^\\\/]+$/i, "");
-        
+        const root_ = ruta.split('\\');
+        const roota = root_[6]+'\\'+root_[7]+'\\'+root_[8]+'\\'+root_[9];
+        Swal.close();
+        descargaFile(roota);
     };
 
     //========================================== BUSCAR ===================================================
