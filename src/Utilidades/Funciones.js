@@ -355,6 +355,7 @@ export async function GetPVivos(fi,planta)
         return false
     }
 }
+
 //****************************************************************************************************************************************************************************** */
 // DASHBOARD
 export async function getPedidosD()
@@ -2384,6 +2385,80 @@ export async function getCierres(planta, FI) {
     }
 }
 //GPS
+export async function updateLastOlla() {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const response = await axios.get(baseUrl+"Gps/SincronizarLastPos/", confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+
+export const getAllDevicesGps = async () => {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const response = await axios.get(baseUrl+"Gps/GetLastPosDevice", confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export const EstatusOllas = async () => {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const response = await axios.get(baseUrl+"Gps/GetDevicesGPSTraccar", confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+
 export async function getDevicesGps() {
     try
     {
@@ -2408,7 +2483,7 @@ export async function getDevicesGps() {
         return false
     }
 }
-export async function setPosGPS(deviceId,FI,FF) {
+export async function setPosGPS(deviceId,FI,HI,FF,HF) {
     try
     {
         let confi_ax = {
@@ -2421,10 +2496,10 @@ export async function setPosGPS(deviceId,FI,FF) {
         const fcaI = FormatoFca(FI);
         const fcaF = FormatoFca(FF);
         //------------------------------------------------------------------------------------------------------------------------------------------------------
-        const response = await axios.get(baseUrl+"Gps/SincronizarPosiciones/"+deviceId+","+fcaI+","+fcaF, confi_ax);
-        if (response.data && response.data.length > 0) {
-            const obj = response.data;
-            if(obj.length > 0)
+        const response = await axios.get(baseUrl+"Gps/SincronizarPosiciones/"+deviceId+","+fcaI+","+HI+","+fcaF+","+HF, confi_ax);
+        if (response) {
+            const obj = response;
+            if(obj)
             {
                 return obj;
             }else{return false}
@@ -2448,7 +2523,7 @@ export async function getGPSUnidad(FI, FF, Unidad) {
         };
         const fcaI = FormatoFca(FI);
         const fcaF = FormatoFca(FF);
-        const response = await axios.get(baseUrl+"Gps/GetPosicion/"+fcaI+","+fcaF+","+Unidad, confi_ax);
+        const response = await axios.get(baseUrl+"Gps/GetPosicion/"+FI+","+FF+","+Unidad, confi_ax);
         if (response.data) {
             const obj = response.data;
             return obj;
@@ -2473,6 +2548,132 @@ export async function getGPSLocaliza(Unidad) {
             },
         };
         const response = await axios.get(baseUrl+"Gps/GetLocalizacion/"+Unidad, confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function getInfoRPed(idPed) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const response = await axios.get(baseUrl2+"Gps/GetRPedido/"+idPed, confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function getPLineaGPS(planta, FI) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const fcaI = FormatoFca(FI);
+        const fcaIni = fcaI.split('-');
+        let auxFcaI = fcaIni[0]+"-"+fcaIni[1]+"-"+fcaIni[2];
+        const response = await axios.get(baseUrl+"Logistica/GetPLineaR/"+planta+","+auxFcaI, confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function getPLineaGPSA(planta, FI) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const fcaI = FormatoFca(FI);
+        const fcaIni = fcaI.split('-');
+        let auxFcaI = fcaIni[0]+"-"+fcaIni[1]+"-"+fcaIni[2];
+        const response = await axios.get(baseUrl+"Logistica/GetPLineaRA/"+planta+","+auxFcaI, confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function getPedidoGPS(idPedido) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const response = await axios.get(baseUrl+"Comercial/GetPedidoCot/"+idPedido, confi_ax);
+        if (response.data) {
+            const obj = response.data;
+            return obj;
+        }else{
+            return false
+        }
+    } 
+    catch(error)
+    {
+        return false
+    }
+}
+export async function getIdUnidad(unidad) {
+    try
+    {
+        let confi_ax = {
+            headers:
+            {
+                'Cache-Control': 'no-cache',
+                'Content-Type': 'application/json',
+                "Authorization": "Bearer "+cookies.get('token'),
+            },
+        };
+        const response = await axios.get(baseUrl+"GPS/GetIdDevice/"+unidad, confi_ax);
         if (response.data) {
             const obj = response.data;
             return obj;

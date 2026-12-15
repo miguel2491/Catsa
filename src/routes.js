@@ -7,7 +7,6 @@ const Helper = React.lazy(() => import('./views/dashboard/Help'))
 const nVivo = React.lazy(() => import('./views/Operaciones/Pedidos/nVivo'))
 const nPTReal = React.lazy(() => import('./views/Operaciones/Pedidos/nPTReal'))
 const nUPedidos = React.lazy(() => import('./views/Operaciones/Pedidos/uPedidos'))
-
 //=========================================> VENTAS <========================================================
 const LCotizaciones = React.lazy(() => import('./views/ventas/LCotizaciones'))
 const LPreCotizaciones = React.lazy(() => import('./views/ventas/PreCotizaciones/LPreCotizaciones'))
@@ -16,7 +15,6 @@ const Cotizador = React.lazy(() => import('./views/ventas/Cotizador'))
 const CVencimiento = React.lazy(() => import('./views/ventas/CVencimiento'))
 const CotizadorMod = React.lazy(() => import('./views/ventas/Cotizaciones/CMod'))
 //==============================================================================================================
-
 const RCartera = React.lazy(() => import('./views/ventas/Cartera'))
 const AddObjCom = React.lazy(() => import('./views/ventas/ObjCom/AddObjCom'))
 const PrecProm = React.lazy(() => import('./views/ventas/PreProm/precioPromedio'))
@@ -47,12 +45,13 @@ const PFinales = React.lazy(() => import('./views/Operaciones/Pedidos/PFinales')
 const InvAlmacen = React.lazy(() => import('./views/Operaciones/Inventarios/Almacen'))
 const CommandIntelisis = React.lazy(() => import('./views/Operaciones/Inventarios/CommandIntelisis'))
 const Cierres = React.lazy(() => import('./views/Operaciones/Cierres/Cierres'))
-
 //=========================================> PRODUCCIÓN <=======================================================
 const FDD = React.lazy(() => import('./views/Operaciones/Produccion/FDD'))
 //===========================================> TRACK <==========================================================
 const Localiza = React.lazy(() => import('./views/Operaciones/Track/Localiza'))
 const RepOlla = React.lazy(() => import('./views/Operaciones/Track/Rep'))
+const RPedido = React.lazy(() => import('./views/Operaciones/Track/RPedido'))
+const OllasMap = React.lazy(() => import('./views/Operaciones/Track/OMap'))
 //=========================================> LOGISTICA <========================================================
 const LPedidos = React.lazy(() => import('./views/logistica/LPedidos'))
 const PLinea = React.lazy(() => import('./views/logistica/PLinea'))
@@ -154,6 +153,8 @@ const routes = [
   //------------------------------> TRACK <-----------------------------------------------------------------
   { path: '/Operaciones/Track/Localiza', name: 'Localiza', element:Localiza },
   { path: '/Operaciones/Track/Rep', name: 'Reporte de Olla', element:RepOlla },
+  { path: '/Operaciones/Track/RPedido', name: 'Ruta por Pedido', element:RPedido },
+  { path: '/Operaciones/Track/Mapa', name: 'Ollas', element:OllasMap },
   //------------------------------> MANTENIMIENTO <--------------------------------------------------------------
   { path: '/Operaciones/Mantenimiento/OrdenCompra', name: 'OCompra', element:OCompraMan },
   //------------------------------> LOGISTICA <------------------------------------------------------------------

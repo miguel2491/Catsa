@@ -11,16 +11,23 @@ import {
 } from '@coreui/react'
 import {CIcon} from '@coreui/icons-react'
 import { cilSearch } from '@coreui/icons';
-import { getGPSUnidad } from '../../../Utilidades/Funciones'
+import { getGPSUnidad, getDevicesGps, setPosGPS } from '../../../Utilidades/Funciones'
 import FechaI from '../../base/parametros/FechaInicio'
 import FechaF from '../../base/parametros/FechaFinal'
 import Plantas from '../../base/parametros/Plantas'
+import DirectionArrows from './../../../components/DirectionArrows'
+import "react-datepicker/dist/react-datepicker.css"
+import DatePicker from 'react-datepicker';
+
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap, Polyline } from 'react-leaflet'
 import { format } from 'date-fns';
 import BuscadorDT from '../../base/parametros/BuscadorDT'
 import { Icon } from 'leaflet'
 import L from 'leaflet'
 import centerSvg from "../../../assets/images/CatsaPos.svg";
+import iOlla from "../../../assets/images/InicioRuta.png";
+import fOlla from "../../../assets/images/Llegada.png";
+import tOlla from "../../../assets/images/Transito.png";
 
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
@@ -38,6 +45,8 @@ const ap = [];
 const Rep = () => {
     
     const [posicionesGPS, setPosicionesGPS] = useState([]);
+    const [nDevice, setDevices] = useState([]);
+    const [nDeviceP, setDevicesP] = useState([]);
     //-----------------------------------------------------------------------------------
     const [markerPosition, setPosition] = useState([{latitud:0,longitud:0}]);
     const [mpPlanta, setMPlanta] = useState([0,0]);
@@ -50,23 +59,42 @@ const Rep = () => {
     const [locMarkerCotizacion, setLocMarkCot] = useState({latitud:0,longitud:0})
     const [unidad, setUnidad] = useState('');
     //-----------------------------------------------------------------------------------
+    const [vFechaI, setFechaIni] = useState(null);
+    const [vHoraI, setHoraIni] = useState('03:00');
+    const [vFcaF, setFechaFin] = useState(null);
+    const [vHoraF, setHoraFin] = useState('23:00');
+    const [plantasSel , setPlantas] = useState('');
+    const [sTipo , setTipo] = useState('Pedidos');    
+    //-----------------------------------------------------------------------------------
     const centerIcon = L.icon({
         iconUrl: centerSvg,
         iconSize: [50, 50],
         iconAnchor: [25, 25],
     });
-    
+    const iconStart = L.icon({
+        iconUrl: iOlla,
+        iconSize: [80, 80],
+        iconAnchor: [25, 25],
+    });
+    const iconEnd = L.icon({
+        iconUrl: fOlla,
+        iconSize: [80, 80],
+        iconAnchor: [25, 25],
+    });
+    const iconTransito = L.icon({
+        iconUrl: tOlla,
+        iconSize: [80, 80],
+        iconAnchor: [50, 50],
+    });
     //-----------------------------------------------------------------------------------
     const cFechaI = (fecha) => {
+        //setFechaIni(format(fecha, 'yyyy-MM-dd'));
         setFechaIni(fecha.toLocaleDateString('en-US',opcionesFca));
     };
-    const mFcaF = (fcaF) => {
-        setFechaFin(fcaF.toLocaleDateString('en-US',opcionesFca));
-    };
+    
     const mCambio = (event) => {
         const pla = event.target.value; 
         setPlantas(pla);
-        console.log(pla);
         if(pla=='GDL1'){
             setMapCenter([20.6256,-103.2873667]);
             setMPlanta([20.6256, -103.2873667]);
@@ -80,16 +108,23 @@ const Rep = () => {
             setMapCenter([19.36148333,-98.1896]);
             setMPlanta([19.36148333, -98.1896]);
         }
+        const auxFind = pla.slice(0,3)
+        console.log(nDevice);
+        const uFiltradas = nDevice.filter(
+            row => row.Planta === auxFind
+        );
+        setDevicesP(uFiltradas);
     };
     const mTipo = (event) => {
         const tipo = event.target.value; 
         setTipo(tipo);
     };
-    //-----------------------------------------------------------------------------------
-    const [vFechaI, setFechaIni] = useState(null);
-    const [vFcaF, setFechaFin] = useState(null);
-    const [plantasSel , setPlantas] = useState('');
-    const [sTipo , setTipo] = useState('Pedidos');
+    const horaDate = vHoraI
+        ? new Date(2000, 0, 1, ...vHoraI.split(':').map(Number))
+        : new Date(2000, 0, 1);
+    const horaDateF = vHoraF
+        ? new Date(2000, 0, 1, ...vHoraF.split(':').map(Number))
+        : new Date(2000, 0, 1);
     //******************************************************************************* */
     
     //******************************************************************************* */
@@ -114,10 +149,17 @@ const Rep = () => {
             const auxFcaI = format(vFechaI, 'yyyy/MM/dd');
             const auxFcaF = format(vFcaF, 'yyyy/MM/dd');
 
+            const fechaHora = format(vFechaI, "yyyy-MM-dd'T'HH:mm:ss");
+            const fechaHoraF = format(vFcaF, "yyyy-MM-dd'T'HH:mm:ss");
+            console.log(vHoraI,vHoraF);
+            const [deviceIdTraccar, id] = unidad.split(',');
+            const res = await setPosGPS(
+                deviceIdTraccar,auxFcaI,vHoraI,auxFcaF,vHoraF
+            );
             const respuesta = await getGPSUnidad(
-                auxFcaI,
-                auxFcaF,
-                unidad
+                fechaHora,
+                fechaHoraF,
+                id
             );
 
             console.log("Respuesta completa API:", respuesta);
@@ -153,8 +195,7 @@ const Rep = () => {
                 "error"
             );
         }
-    };
-   
+    };   
     //******************************************************************************* */
     const rutaGPS = (Array.isArray(posicionesGPS) ? posicionesGPS : [])
     .filter(p =>
@@ -167,14 +208,15 @@ const Rep = () => {
             new Date(a.FechaGPS).getTime() -
             new Date(b.FechaGPS).getTime()
     )
-    .map(p => [
-        Number(p.Latitud),
-        Number(p.Longitud)
-    ]);
+    .map(p => ({
+        ...p,
+        Latitud: Number(p.Latitud),
+        Longitud: Number(p.Longitud)
+    }));
     //******************************************************************************* */
     useEffect(() => {
-        
-    },);
+        BuscarGPS();
+    },[]);
     //******************************************************************************* */
     function ChangeView({ center, zoom }) {
         const map = useMap();
@@ -183,41 +225,107 @@ const Rep = () => {
 
         return null;
     }
+    const BuscarGPS = async () =>{
+        Swal.fire({
+            title: 'Cargando...',
+            text: 'Estamos obteniendo la información...',
+            didOpen: () => {
+                Swal.showLoading();
+            },
+            allowOutsideClick: false
+        });
+
+        try {
+            const respuesta = await getDevicesGps();
+            console.log(respuesta)
+            // Admite un arreglo directo o una respuesta con propiedad data
+            const gpss  = Array.isArray(respuesta)
+                ? respuesta
+                : Array.isArray(respuesta?.data)
+                    ? respuesta.data
+                    : [];
+
+            setDevices(gpss);
+            Swal.close();
+        } catch (error) {
+            console.error("Error consultando GPS:", error);
+            Swal.close();
+            Swal.fire(
+                "Error",
+                "No se pudo obtener la información GPS.",
+                "error"
+            );
+        }
+    };
     //==============================================================
     //-----                  AGREGAR MARCADORES               ------
     //==============================================================
     const hUnidad = (e) => {
-        setUnidad(e.target.value);
-    }
+        const aux = e.target.value;
+        const [deviceIdTraccar, id] = aux.split(',');
+        setUnidad(aux);
+    };
     //==============================================================================================================
+    const puntoMedioIndex = Math.floor(rutaGPS.length / 2);
+    const puntoMedio = rutaGPS[puntoMedioIndex];
+    const inicio = rutaGPS[0];
+    console.log('🔍',rutaGPS)
+    const fin = rutaGPS[rutaGPS.length - 1];
   return (
     <>
       <CContainer fluid>
         <h1>Rutas Mapa</h1>
         <CRow>
-            <CCol xs={12} md={2}>
-                <FechaI 
-                    vFechaI={vFechaI} 
-                    cFechaI={cFechaI} 
-                />
+            <CCol xs={12} md={2} className='mr-6'>
+                <label>Inicio</label>
+                <div className='mt-2'>
+                    <DatePicker
+                        selected={vFechaI}
+                        onChange={(date) => setFechaIni(date)}
+                        dateFormat="dd/MM/yyyy HH:mm"
+                        showTimeSelect
+                        timeFormat="HH:mm"
+                        timeIntervals={15}
+                        timeCaption="Hora"
+                        locale="es"
+                        placeholderText="Seleccionar fecha y hora"
+                        className='form-control'
+                        popperPlacement='bottom-start'
+                    />
+                </div>
             </CCol>
             <CCol xs={12} md={2}>
-                <FechaF 
-                    vFcaF={vFcaF} 
-                    mFcaF={mFcaF}
-                />
+                <label>Final</label>
+                <div className='mt-2'>
+                    <DatePicker
+                        selected={vFcaF}
+                        onChange={(date) => setFechaFin(date)}
+                        dateFormat="dd/MM/yyyy HH:mm"
+                        showTimeSelect
+                        timeFormat="HH:mm"
+                        timeIntervals={15}
+                        timeCaption="Hora"
+                        locale="es"
+                        placeholderText="Seleccionar fecha y hora"
+                        className='form-control'
+                    />
+                </div>
             </CCol>
-            <CCol xs={12} md={3}>
+            <CCol xs={12} md={2}>
                 <Plantas  
                     mCambio={mCambio}
                     plantasSel={plantasSel}
                 />
             </CCol>
-            <CCol xs={12} md={3}>
+            <CCol xs={12} md={2}>
                 <label>Unidad</label>
                 <CFormSelect size="lg" className="mb-3" aria-label="Olla" value={unidad} onChange={hUnidad}>
                     <option value="-">-</option>
-                    <option value="2">TestOllaCatsa</option>
+                    {nDeviceP.map((device, index) =>(
+                    <option value={`${device.deviceIdTraccar},${device.id}`} key={`${index}`}>
+                        {device.nombre}
+                    </option>
+                    ))}
                 </CFormSelect>
             </CCol>
             <CCol xs={12} md={2} style={{marginTop:'30px'}}>
@@ -258,15 +366,80 @@ const Rep = () => {
                         fillOpacity={0.1} // Opacidad del relleno
                     />
                     {rutaGPS.length >= 2 && (
+                        <>
                         <Polyline
-                            positions={rutaGPS}
+                            positions={rutaGPS.map(p => [p.Latitud, p.Longitud])}
                             pathOptions={{
                                 color: "blue",
                                 weight: 8,
                                 opacity: 2.8
                             }}
                         />
+                        <DirectionArrows positions={rutaGPS.map(p => [p.Latitud, p.Longitud])} />
+                        </>
                     )}
+                    {rutaGPS.length >= 2 && (
+                        <>
+                            <Marker position={[rutaGPS[0].Latitud, rutaGPS[0].Longitud]} icon={iconStart}>
+                                <Popup>
+                                    <div style={{ minWidth: '200px' }}>
+                                        <h6>
+                                            <strong>Inicio del recorrido</strong>
+                                        </h6>
+                                        <hr />
+                                        <p>
+                                            <label>Fecha/Hora</label>
+                                            <br />
+                                            {inicio.FechaGPS}
+                                        </p>
+                                    </div>
+                                </Popup>
+                            </Marker>
+                            <Marker 
+                            position={[
+                                rutaGPS[puntoMedioIndex].Latitud,
+                                rutaGPS[puntoMedioIndex].Longitud
+                            ]}
+                            icon={iconTransito}>
+                                <Popup>
+                                    <div style={{ minWidth: '200px' }}>
+                                        <h6 className="text-primary">
+                                            <strong>Mitad del recorrido</strong>
+                                        </h6>
+                                        <hr />
+                                        <p>
+                                            <label>ID</label>
+                                            {rutaGPS[puntoMedioIndex].DeviceId}
+                                        </p>
+                                        <p>
+                                            <label>Fecha/Hora</label>
+                                            {rutaGPS[puntoMedioIndex].FechaGPS}
+                                        </p>
+                                    </div>
+                                </Popup>
+                            </Marker>
+                            <Marker position={[
+                                rutaGPS[rutaGPS.length - 1].Latitud,
+                                rutaGPS[rutaGPS.length - 1].Longitud
+                            ]} icon={iconEnd}>
+                                <Popup>
+                                    <div style={{ minWidth: '200px' }}>
+                                        <h6>
+                                            <strong>
+                                                Última Ubicación
+                                            </strong>
+                                        </h6>
+                                        <hr />
+                                       <p>
+                                            <strong>Fecha:</strong><br />
+                                            {rutaGPS[rutaGPS.length - 1].FechaGPS}
+                                        </p>
+                                    </div>
+                                </Popup>
+                            </Marker>
+                        </>
+                    )}
+                    
                 </MapContainer>
             </CRow>
         </>

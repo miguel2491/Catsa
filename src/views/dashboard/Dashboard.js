@@ -1,4 +1,5 @@
 import React, {useRef, useState, useEffect} from 'react'
+import Cookies from 'universal-cookie';
 import { CChart, CChartPolarArea } from '@coreui/react-chartjs'
 import {
   CCard,
@@ -18,6 +19,7 @@ import { findLogin, getPedidosD, getPedidosS, getPedidosPS, getPedidosM } from '
 import { Rol } from '../../Utilidades/Roles'
 import WidgetsDropdown from '../widgets/WidgetsDropdown'
 import Calendario from '../logistica/Pedidos/PedidosC'
+import { getPlantas_ } from '../../Utilidades/Utils'
 
 const currentDate = new Date();
 
@@ -32,6 +34,7 @@ const Dashboard = () => {
   const userIsFinanzas = Rol('Finanzas')
   const userIsDirector = Rol('Direccion')
   const [aPedidosD, setPedidosD] = useState([]);
+  const cookies = new Cookies();
   //Diario
   const[fDiaria, setfDiara] = useState(currentDate);
   const[rPSemana, setPSemana] = useState('-');
@@ -100,6 +103,7 @@ const Dashboard = () => {
     getPedidosPS_();
     getPedidosM_();
     //getPedidosV_();
+    getPlantas_();
   }, []);
   
   const getPedidosD_ = async() =>

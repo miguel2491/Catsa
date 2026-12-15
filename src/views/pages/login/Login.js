@@ -62,7 +62,7 @@ export default function Login() {
       };
       const response = await axios.post(baseUrl + "Login/GetUsuario", postData, confi_ax);
       const userInfo = response.data;
-
+      console.log(userInfo)
       if (!userInfo.id) {
         Swal.close();
         Swal.fire("Error", "Usuario/Contraseña incorrecta", "error");

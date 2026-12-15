@@ -8,9 +8,9 @@ import { getPlantas } from '../../../Utilidades/Funciones';
 const cookies = new Cookies();
 const ap = [];
 cookies.set('plantas', [], {path: '/'});
+
 const Plantas = ({plantasSel, mCambio}) => {
     const [plantas_, setaplantas_] = useState([]);
-    
     const [selectedOption, setSelectedOption] = useState('');
     const handleChange = (event) => {
         //setSelectedOption(event.target.value);

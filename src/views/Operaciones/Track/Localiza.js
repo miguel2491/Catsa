@@ -1,4 +1,5 @@
 import React,{useEffect, useState, useRef} from 'react'
+import Cookies from 'universal-cookie';
 import Swal from 'sweetalert2'
 import 'leaflet/dist/leaflet.css'
 import 'sweetalert2/dist/sweetalert2.min.css'
@@ -11,8 +12,8 @@ import {
 } from '@coreui/react'
 import {CIcon} from '@coreui/icons-react'
 import { cilSearch } from '@coreui/icons';
-import { getGPSLocaliza, getDevicesGps } from '../../../Utilidades/Funciones'
-
+import { getGPSLocaliza, getDevicesGps, updateLastOlla, EstatusOllas } from '../../../Utilidades/Funciones'
+import { getEstatusOllas, getLastDevice } from '../../../Utilidades/Utils'
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap, Polyline } from 'react-leaflet'
 import { format } from 'date-fns';
 import { Icon } from 'leaflet'
@@ -33,7 +34,7 @@ L.Icon.Default.mergeOptions({
 
 const ap = [];
 const Localiza = () => {
-    
+    const cookies = new Cookies();
     const [posicionesGPS, setPosicionesGPS] = useState([]);
     //-----------------------------------------------------------------------------------
     const [mpPlanta, setMPlanta] = useState([0,0]);
@@ -44,6 +45,9 @@ const Localiza = () => {
     const [datos, setDatos] = useState(null)
     const [locMarkerCotizacion, setLocMarkCot] = useState({latitud:0,longitud:0})
     const [unidad, setUnidad] = useState('');
+    const [olla, setOlla] = useState('-');
+    const [nombreUnidad, setNameUnidad] = useState('-');
+
     const [shDiv, setShDiv] = useState(true);
     //-----------------------------------------------------------------------------------
     const centerIcon = L.icon({
@@ -55,22 +59,33 @@ const Localiza = () => {
     
     //-----------------------------------------------------------------------------------
     useEffect(() => {
-        BuscarGPS();
-    },);
+        let timer;
+        let activo = true;
+        const actualizar = async () => {
+            try {
+                const respuesta = await getEstatusOllas();
+                await BuscarGPS();
+            } catch (error) {
+                console.error("Error actualizando dispositivos:", error);
+            } finally {
+                if (activo) {
+                    timer = setTimeout(actualizar, 30000);
+                }
+            }
+        };
+
+        actualizar(); // Ejecuta inmediatamente al entrar
+
+        return () => {
+            activo = false;
+            clearTimeout(timer);
+        };
+    },[]);
     //-----------------------------------------------------------------------------------
     const BuscarGPS = async () =>{
-        Swal.fire({
-            title: 'Cargando...',
-            text: 'Estamos obteniendo la información...',
-            didOpen: () => {
-                Swal.showLoading();
-            },
-            allowOutsideClick: false
-        });
-
         try {
-            const respuesta = await getDevicesGps();
-            console.log("Respuesta completa API:", respuesta);
+            const respuesta = await getLastDevice();
+            const plantasUsuario = cookies.get('plantas') || [];
             // Admite un arreglo directo o una respuesta con propiedad data
             const gpss  = Array.isArray(respuesta)
                 ? respuesta
@@ -78,8 +93,21 @@ const Localiza = () => {
                     ? respuesta.data
                     : [];
 
-            console.log("Posiciones GPS:", gpss);
-            setDevices(gpss);
+            // Obtener los primeros 3 caracteres de las plantas autorizadas
+            const plantasPermitidas = plantasUsuario.map(p =>
+                p.IdPlanta?.substring(0, 3).toUpperCase()
+            );
+
+            // Filtrar dispositivos GPS
+            const gpsFiltrados = gpss.filter(gps =>
+                plantasPermitidas.includes(gps.Planta?.substring(0, 3).toUpperCase())
+            );
+            console.log(plantasPermitidas)
+            console.log(gpsFiltrados)
+                    
+
+            setDevices(gpsFiltrados);
+            setDatos(gpsFiltrados);
             Swal.close();
         } catch (error) {
             console.error("Error consultando GPS:", error);
@@ -107,25 +135,18 @@ const Localiza = () => {
         });
 
         try {
-            const respuesta = await getGPSLocaliza(unidad);
-            console.log("Respuesta completa API:", respuesta);
-            // Admite un arreglo directo o una respuesta con propiedad data
-            const posiciones  = Array.isArray(respuesta)
-                ? respuesta
-                : Array.isArray(respuesta?.data)
-                    ? respuesta.data
-                    : [];
+            const dispositivo = datos?.find(
+                d => d.deviceIdTraccar === Number(unidad)
+            );
 
-            console.log("Posiciones GPS:", posiciones);
-            setDatos(posiciones);
-            if (posiciones.length > 0) {
-                const ultimaPosicion = posiciones[0];
-                console.log(ultimaPosicion.Latitud);
-                console.log(ultimaPosicion.Longitud);
+            if (dispositivo) {
+                const ultimaPosicion = dispositivo;
                 setMapCenter([
-                    Number(ultimaPosicion.Latitud),
-                    Number(ultimaPosicion.Longitud)
+                    Number(ultimaPosicion.latitude),
+                    Number(ultimaPosicion.longitude)
                 ]);
+                setNameUnidad(ultimaPosicion.nombre);
+                setOlla(ultimaPosicion);
             }
             Swal.close();
         } catch (error) {
@@ -182,7 +203,6 @@ const Localiza = () => {
     }
     const hUnidad = (e) => {
         setUnidad(e.target.value);
-        console.log(nDevice)
     }
     //==============================================================================================================
   return (
@@ -194,7 +214,11 @@ const Localiza = () => {
                 <label>Unidad</label>
                 <CFormSelect size="lg" className="mb-3" aria-label="Olla" value={unidad} onChange={hUnidad}>
                     <option value="-">-</option>
-                    <option value="2">TestOllaCatsa</option>
+                    {nDevice.map((device, index) =>(
+                    <option value={device.deviceIdTraccar} key={`${index}`}>
+                        {device.nombre} ({device.Planta})
+                    </option>
+                    ))}
                 </CFormSelect>
             </CCol>
             <CCol xs={12} md={2} style={{marginTop:'30px'}}>
@@ -231,7 +255,7 @@ const Localiza = () => {
                             <div style={{ minWidth: '200px' }}>
                                 <h6>
                                     <strong>
-                                        {datos[0].NombreOlla ?? 'Olla CATSA'}
+                                        {olla.nombre ?? 'Olla CATSA'}
                                     </strong>
                                 </h6>
 
@@ -239,53 +263,38 @@ const Localiza = () => {
 
                                 <p>
                                     <strong># Dispositivo: </strong>
-                                    {datos[0].DeviceId}
+                                    {olla.nombre}
                                 </p>
 
                                 <p>
-                                    <strong>Fecha GPS: </strong>
-                                    {datos[0].FechaGPS}
+                                    <strong>Última Conexión: </strong>
+                                    {olla.lastUpdate}
                                 </p>
 
                                 <p>
-                                    <strong>Velocidad: </strong>
-                                    {datos[0].Velocidad} km/h
-                                </p>
-
-                                <p>
-                                    <strong>Movimiento: </strong>
+                                    <strong>Estado: </strong>
                                     <span
-                                        title={datos[0].Movimiento ? "En movimiento" : "Detenido"}
+                                        title={olla.status}
                                         style={{
                                             display: "inline-block",
                                             width: "12px",
                                             height: "12px",
                                             borderRadius: "50%",
-                                            backgroundColor: datos[0].Movimiento ? "#28a745" : "#dc3545"
+                                            backgroundColor: datos[0].status ? "#28a745" : "#dc3545"
                                         }}
                                     />
                                     {" "}
-                                    {datos[0].Movimiento ? "En movimiento" : "Detenido"}
+                                    {olla.status}
                                 </p>
-
-                                <p>
-                                    <strong>Bateria: </strong>
-                                    {datos[0].Bateria} %
-                                </p>
-
                                 <p>
                                     <strong>Latitud: </strong>
-                                    {datos[0].Latitud}
+                                    {olla.latitude}
                                 </p>
 
                                 <p>
                                     <strong>Longitud: </strong>
-                                    {datos[0].Longitud}
+                                    {olla.longitude}
                                 </p>
-
-                                <span className="badge bg-success">
-                                    En movimiento
-                                </span>
                             </div>
                         </Popup>
                     </Marker>

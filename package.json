@@ -48,6 +48,7 @@
     "jspdf": "^2.5.2",
     "jspdf-autotable": "^5.0.2",
     "leaflet": "^1.9.4",
+    "leaflet-polylinedecorator": "^1.6.0",
     "leaflet-routing-machine": "^3.2.12",
     "prop-types": "^15.8.1",
     "rc-time-picker": "^3.7.3",

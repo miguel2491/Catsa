@@ -632,7 +632,7 @@ const NavProvider = ({ children }) => {
                 },
               ]
             :[]),
-            ...(userIsOperacion || userIsAdmin || userIsAdminTI || userIsAuxGer || userIsJP || userIsCalidad
+            ...(userIsOperacion || userIsAdmin || userIsAdminTI || userIsJP || userIsCalidad || userIsDosif
               ? [
                 {
                   component: CNavGroup,
@@ -640,7 +640,16 @@ const NavProvider = ({ children }) => {
                   to: '/Track',
                   icon: <CIcon icon={cilPin} customClassName="nav-icon" />,
                   items: [
-                    ...(userIsOperacion || userIsAdmin || userIsGerenteP || userIsJP || userIsAuxGer || userIsCalidad
+                    ...(userIsOperacion || userIsAdmin || userIsGerenteP || userIsJP || userIsCalidad || userIsDosif
+                      ? [
+                        {
+                          component: CNavItem,
+                          name: 'Mapa',
+                          to: '/Operaciones/Track/Mapa',
+                          icon: <CIcon icon={cilMap} customClassName="nav-icon" />
+                        },
+                      ]:[]),
+                    ...(userIsOperacion || userIsAdmin || userIsGerenteP || userIsJP || userIsCalidad || userIsDosif
                       ? [
                         {
                           component: CNavItem,
@@ -649,13 +658,22 @@ const NavProvider = ({ children }) => {
                           icon: <CIcon icon={cilCursor} customClassName="nav-icon" />
                         },
                       ]:[]),
-                    ...(userIsOperacion || userIsAdmin || userIsGerenteP || userIsJP || userIsAuxGer || userIsCalidad
+                    ...(userIsOperacion || userIsAdmin || userIsGerenteP || userIsJP || userIsDosif || userIsCalidad
                       ? [
                         {
                           component: CNavItem,
                           name: 'Reporte Olla',
                           to: '/Operaciones/Track/Rep',
                           icon: <CIcon icon={cilNotes} customClassName="nav-icon" />
+                        },
+                      ]:[]),  
+                    ...(userIsAdmin
+                      ? [
+                        {
+                          component: CNavItem,
+                          name: 'Ruta en Línea',
+                          to: '/Operaciones/Track/RPedido',
+                          icon: <CIcon icon={cilTruck} customClassName="nav-icon" />
                         },
                       ]:[]),  
                   ],
